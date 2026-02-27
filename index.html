@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>8 марта — для моей кошки 🤍</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;600;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --pink:#ff57c8;
+      --blue:#4aa3ff;
+      --glass: rgba(255,255,255,.10);
+      --glass2: rgba(255,255,255,.06);
+      --txt: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.70);
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family: Montserrat, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--txt);
+      overflow-x:hidden;
+      background:
+        linear-gradient(90deg, rgba(74,163,255,.12) 0 50%, rgba(255,87,200,.12) 50% 100%),
+        radial-gradient(1200px 800px at 20% 10%, rgba(74,163,255,.18), transparent 65%),
+        radial-gradient(1000px 700px at 80% 20%, rgba(255,87,200,.18), transparent 60%),
+        #05070d;
+    }
+
+    #stars, #heartCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -3;
+    }
+    #heartCanvas{ z-index:-2; pointer-events:none; opacity:.95; }
+
+    .petals {
+      position: fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:-1;
+      overflow:hidden;
+    }
+    .petal{
+      position:absolute;
+      top:-12vh;
+      width: 16px;
+      height: 14px;
+      background: linear-gradient(135deg, rgba(255,87,200,.95), rgba(255,255,255,.18));
+      border-radius: 14px;
+      filter: drop-shadow(0 8px 12px rgba(0,0,0,.35));
+      animation: fall linear infinite;
+      opacity:.85;
+    }
+    .petal::after{
+      content:"";
+      position:absolute;
+      inset: 3px 4px auto auto;
+      width: 7px; height: 6px;
+      background: rgba(255,255,255,.28);
+      border-radius: 999px;
+      transform: rotate(-10deg);
+    }
+    @keyframes fall{
+      0%{ transform: translate3d(0,0,0) rotate(10deg); }
+      100%{ transform: translate3d(0,120vh,0) rotate(360deg); }
+    }
+
+    .wrap{
+      scroll-snap-type: y mandatory;
+      height: 100vh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    section{
+      min-height: 100vh;
+      scroll-snap-align: start;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 24px;
+      position:relative;
+    }
+
+    .card{
+      width:min(1020px, 96vw);
+      background: linear-gradient(180deg, var(--glass), var(--glass2));
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      padding: clamp(18px, 3.5vw, 34px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .title{
+      font-weight: 900;
+      font-size: clamp(28px, 4.6vw, 54px);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+      background: linear-gradient(45deg, rgba(255,87,200,1), rgba(74,163,255,1));
+      -webkit-background-clip: text;
+      background-clip:text;
+      color: transparent;
+      filter: drop-shadow(0 0 14px rgba(255,87,200,.15));
+    }
+    .subtitle{
+      color: var(--muted);
+      font-weight: 300;
+      font-size: clamp(14px, 2.2vw, 18px);
+      line-height:1.55;
+      max-width: 75ch;
+    }
+    .bigText{
+      font-size: clamp(16px, 2.4vw, 22px);
+      line-height: 1.75;
+      color: rgba(255,255,255,.90);
+      margin-top: 18px;
+      max-width: 78ch;
+      white-space: pre-wrap;
+    }
+
+    .row{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 18px;
+      align-items:center;
+    }
+    @media (max-width: 860px){
+      .row{ grid-template-columns: 1fr; }
+    }
+
+    .btnRow{ display:flex; gap:10px; flex-wrap:wrap; margin-top: 18px; }
+    button, .btn{
+      border:0;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      cursor:pointer;
+      color: rgba(255,255,255,.94);
+      background: linear-gradient(45deg, rgba(255,87,200,1), rgba(74,163,255,1));
+      box-shadow: 0 12px 30px rgba(0,0,0,.25);
+      transition: transform .18s ease, filter .18s ease;
+      user-select:none;
+    }
+    button:hover, .btn:hover{ transform: translateY(-2px) scale(1.02); filter: brightness(1.05); }
+    .btnGhost{
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.18);
+    }
+
+    .polaroids{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    @media (max-width: 860px){
+      .polaroids{ grid-template-columns: 1fr; }
+    }
+    .polaroid{
+      background: rgba(255,255,255,.92);
+      border-radius: 18px;
+      padding: 10px 10px 16px 10px;
+      box-shadow: 0 18px 40px rgba(0,0,0,.35);
+      transform: rotate(var(--rot));
+    }
+    .polaroid img{
+      width:100%;
+      height: 240px;
+      object-fit: cover;
+      border-radius: 14px;
+      display:block;
+    }
+    .polaroid .cap{
+      margin-top: 10px;
+      color: rgba(10,12,18,.85);
+      font-weight: 900;
+      font-size: 14px;
+      text-align:center;
+      letter-spacing: .02em;
+    }
+
+    .gifGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 860px){
+      .gifGrid{ grid-template-columns: 1fr; }
+    }
+    .gifCard{
+      border-radius: 20px;
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.22);
+      box-shadow: 0 18px 45px rgba(0,0,0,.35);
+    }
+    .gifCard img{
+      width:100%;
+      height: 320px;
+      object-fit: cover;
+      display:block;
+    }
+    .gifCap{
+      padding: 12px 14px;
+      font-size: 14px;
+      color: rgba(255,255,255,.75);
+      font-weight: 600;
+    }
+
+    .mediaWrap{
+      margin-top: 14px;
+      border-radius: 18px;
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.25);
+      box-shadow: 0 18px 45px rgba(0,0,0,.30);
+      position: relative;
+    }
+    video{
+      width:100%;
+      display:block;
+      max-height: 520px;
+      background: rgba(0,0,0,.35);
+    }
+
+    .hint{
+      margin-top: 10px;
+      font-size: 13px;
+      color: rgba(255,255,255,.65);
+    }
+
+    .puzzleBox{
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.20);
+    }
+    .puzzle{
+      font-size: clamp(26px, 4vw, 44px);
+      letter-spacing: .06em;
+      margin-bottom: 10px;
+      user-select:none;
+      font-weight: 900;
+    }
+    .inputRow{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top: 10px;
+      align-items:center;
+    }
+    input{
+      flex: 1 1 220px;
+      padding: 12px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.10);
+      color: rgba(255,255,255,.92);
+      outline:none;
+      font-weight: 700;
+    }
+    .ok{ color: rgba(180,255,200,.92); font-weight: 900; margin-top: 10px;}
+    .no{ color: rgba(255,200,210,.92); font-weight: 900; margin-top: 10px;}
+
+    .dots{
+      position: fixed;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+      z-index: 30;
+    }
+    .dot{
+      width: 10px; height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.30);
+      border: 1px solid rgba(255,255,255,.30);
+      cursor:pointer;
+      transition: transform .15s ease, background .15s ease;
+    }
+    .dot.active{ background: rgba(255,255,255,.92); transform: scale(1.25); }
+
+    .secret{
+      position: fixed;
+      left: 14px;
+      bottom: 14px;
+      width: 44px; height: 44px;
+      border-radius: 999px;
+      display:grid;
+      place-items:center;
+      z-index: 40;
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.16);
+      backdrop-filter: blur(10px);
+      cursor:pointer;
+      opacity: .88;
+      transition: transform .18s ease, opacity .18s ease;
+      user-select:none;
+    }
+    .secret:hover{ transform: scale(1.06); opacity: 1; }
+    .secret span{ font-size: 18px; }
+
+    .modal{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      z-index: 60;
+    }
+    .modal.open{ display:flex; }
+    .modalBox{
+      width: min(920px, 96vw);
+      border-radius: 24px;
+      padding: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06));
+      border: 1px solid rgba(255,255,255,.18);
+      box-shadow: 0 20px 70px rgba(0,0,0,.55);
+      backdrop-filter: blur(12px);
+    }
+    .modalTop{
+      display:flex; align-items:center; justify-content:space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .modalTitle{
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+    .close{
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.18);
+      cursor:pointer;
+      font-weight: 900;
+      color: rgba(255,255,255,.9);
+    }
+    .mini{
+      font-size: 12px;
+      color: rgba(255,255,255,.62);
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+
+    .badge{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.18);
+      color: rgba(255,255,255,.78);
+      font-size: 13px;
+      font-weight: 900;
+      margin-top: 12px;
+      user-select:none;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<canvas id="heartCanvas"></canvas>
+<div class="petals" id="petals"></div>
+
+<div class="secret" id="secretBtn" title="секретик">
+  <span>🎁</span>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modalBox">
+    <div class="modalTop">
+      <div class="modalTitle">Секрет для моей кошки 🤍</div>
+      <div class="close" id="closeModal">Закрыть</div>
+    </div>
+    <div class="bigText" id="secretText"></div>
+    <div class="btnRow">
+      <button class="btn" id="sparkBtn">Сделать красиво ✨</button>
+      <button class="btn btnGhost" id="copyBtn">Скопировать текст</button>
+    </div>
+    <div class="mini">Пасхалка: ещё одна скрытая кнопка будет позже 😉</div>
+  </div>
+</div>
+
+<audio id="music" loop preload="auto" crossorigin="anonymous"></audio>
+<div class="dots" id="dots"></div>
+
+<div class="wrap" id="wrap">
+
+  <section>
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="title">С 8 марта, моя кошка 🤍</div>
+          <div class="subtitle">
+            Я сделал тебе маленький мир на одной странице — чтобы ты почувствовала:
+            я рядом, я выбираю тебя, и я люблю тебя по-настоящему.
+          </div>
+          <div class="badge">🎵 музыка включается кнопкой</div>
+          <div class="btnRow">
+            <button id="playMusic">Включить атмосферу 🎵</button>
+            <button class="btn btnGhost" data-next>Листай дальше →</button>
+          </div>
+          <div class="hint">На iPhone музыка стартует только после нажатия — это нормально.</div>
+        </div>
+
+        <div class="card" style="background:rgba(255,255,255,.06); border-radius:22px; border:1px solid rgba(255,255,255,.14);">
+          <div class="subtitle" style="margin-bottom:10px">
+            На фоне — сердце из движущихся “i love you Alena”.
+            Оно будет жить всё время, пока открыт сайт.
+          </div>
+          <div class="subtitle">
+            И да… я буду звать тебя кошкой всегда.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="title">Наши моменты 📸</div>
+      <div class="subtitle">Тут маленький альбом. Я хочу, чтобы ты улыбнулась прямо сейчас.</div>
+
+      <div class="polaroids">
+        <div class="polaroid" style="--rot:-2deg">
+          <img id="img1" alt="Мы 1">
+          <div class="cap">когда рядом — спокойно</div>
+        </div>
+        <div class="polaroid" style="--rot:2deg">
+          <img id="img2" alt="Мы 2">
+          <div class="cap">когда ты смотришь — я таю</div>
+        </div>
+        <div class="polaroid" style="--rot:-1deg">
+          <img id="img3" alt="Love is">
+          <div class="cap">любовь это… когда ты мой мир</div>
+        </div>
+      </div>
+
+      <div class="btnRow">
+        <button class="btn btnGhost" data-next>Листай дальше →</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="title">Гифки для настроения 😼</div>
+      <div class="subtitle">Потому что ты — моя кошка, и это должно быть мило.</div>
+
+      <div class="gifGrid">
+        <div class="gifCard">
+          <img id="gif1" alt="cat cute gif">
+          <div class="gifCap">когда ты просто есть — уже хорошо</div>
+        </div>
+        <div class="gifCard">
+          <img id="gif2" alt="love you gif">
+          <div class="gifCap">когда я говорю “люблю” — это не слова, это факт</div>
+        </div>
+      </div>
+
+      <div class="btnRow">
+        <button class="btn btnGhost" data-next>Листай дальше →</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="title">Видео для моей кошки 🎥</div>
+      <div class="subtitle">Запускается по нажатию — так и должно быть на телефоне.</div>
+
+      <div class="mediaWrap">
+        <video id="realVideo" controls playsinline preload="metadata"></video>
+      </div>
+
+      <div class="hint">Если иногда не грузит — обнови страницу (GitHub бывает капризный с mp4).</div>
+
+      <div class="btnRow">
+        <button class="btn btnGhost" data-next>Листай дальше →</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="title">Моя кошка…</div>
+      <div class="subtitle">Сейчас будет письмо, которое печатается само.</div>
+      <div class="bigText" id="type1" data-type></div>
+
+      <div class="btnRow">
+        <button class="btn btnGhost" data-skip="type1">Показать сразу</button>
+        <button class="btn btnGhost" data-next>Листай дальше →</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="title">Про то, как сильно</div>
+      <div class="subtitle">Пусть это будет честно, прямо и очень по-настоящему.</div>
+      <div class="bigText" id="type2" data-type></div>
+
+      <div class="btnRow">
+        <button class="btn btnGhost" data-skip="type2">Показать сразу</button>
+        <button class="btn btnGhost" data-next>Листай дальше →</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="title">Ты — мой дом</div>
+      <div class="subtitle">Я хочу, чтобы у тебя внутри было тепло от этих слов.</div>
+      <div class="bigText" id="type3" data-type></div>
+
+      <div class="btnRow">
+        <button class="btn btnGhost" data-skip="type3">Показать сразу</button>
+        <button class="btn btnGhost" data-next>Пошли к ребусам →</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="title">Ребус №1 🧠</div>
+      <div class="subtitle">Введи ответ (одно слово).</div>
+
+      <div class="puzzleBox">
+        <div class="puzzle">🐱 + 👑 = ?</div>
+        <div class="subtitle">Подсказка: кто ты для меня?</div>
+        <div class="inputRow">
+          <input id="ans1" placeholder="например: королева">
+          <button class="btn" id="check1">Проверить</button>
+        </div>
+        <div id="res1"></div>
+      </div>
+
+      <div class="btnRow">
+        <button class="btn btnGhost" data-next>Листай дальше →</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="title">Ребус №2 💞</div>
+      <div class="subtitle">Тут ответ — фраза (2–3 слова).</div>
+
+      <div class="puzzleBox">
+        <div class="puzzle">❤️ + 🌍 = ?</div>
+        <div class="subtitle">Подсказка: как я про тебя думаю.</div>
+        <div class="inputRow">
+          <input id="ans2" placeholder="например: мой мир">
+          <button class="btn" id="check2">Проверить</button>
+        </div>
+        <div id="res2"></div>
+      </div>
+
+      <div class="btnRow">
+        <button class="btn btnGhost" data-next>Листай дальше →</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="title">Мини-игра: угадай 🤍</div>
+      <div class="subtitle">Нажимай — я отвечу как твой человек.</div>
+
+      <div class="puzzleBox">
+        <div class="subtitle" style="font-weight:900; margin-bottom:10px">Что я хочу сделать прямо сейчас?</div>
+        <div class="btnRow">
+          <button class="btn" id="pick1">Обнять</button>
+          <button class="btn" id="pick2">Поцеловать</button>
+          <button class="btn" id="pick3">Успокоить</button>
+        </div>
+        <div class="bigText" id="pickRes" style="margin-top:12px"></div>
+      </div>
+
+      <div class="btnRow">
+        <button class="btn btnGhost" data-next>Листай дальше →</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="title">Список “почему люблю”</div>
+      <div class="subtitle">Нажимай — будет новый пункт.</div>
+
+      <div class="puzzleBox">
+        <div class="bigText" id="reasonText" style="margin-top:0"></div>
+        <div class="btnRow">
+          <button class="btn" id="reasonBtn">Ещё один 💗</button>
+          <button class="btn btnGhost" id="rareBtn">Супер-редкий ✨</button>
+        </div>
+      </div>
+
+      <div class="btnRow">
+        <button class="btn btnGhost" data-next>Листай дальше →</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="title">Мои обещания</div>
+      <div class="subtitle">Это не просто слова.</div>
+
+      <div class="bigText">
+        1) Беречь тебя — даже когда мы далеко.\n
+        2) Слушать тебя по-настоящему.\n
+        3) Поддерживать, когда тебе сложно.\n
+        4) Радоваться твоим победам.\n
+        5) Быть рядом не только в кайф.\n
+        6) Делать тебе тепло — в мелочах.\n
+        7) Напоминать: ты моя кошка, и ты самая любимая.
+      </div>
+
+      <div class="btnRow">
+        <button class="btn btnGhost" data-next>Листай дальше →</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="title">Сцена “всё, я растаял”</div>
+      <div class="subtitle">Нажми сердечко.</div>
+
+      <div class="btnRow">
+        <button id="finalHeart">💖 Нажать</button>
+        <button class="btn btnGhost" data-next>Листай дальше →</button>
+      </div>
+
+      <div class="bigText" id="finalText" style="margin-top:18px"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="title">Ещё одно письмо</div>
+      <div class="subtitle">Чтобы прям до мурашек.</div>
+      <div class="bigText" id="type4" data-type></div>
+
+      <div class="btnRow">
+        <button class="btn btnGhost" data-skip="type4">Показать сразу</button>
+        <button class="btn btnGhost" data-next>Листай дальше →</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="title">И ещё…</div>
+      <div class="subtitle">Я люблю тебя — точка.</div>
+      <div class="bigText" id="type5" data-type></div>
+
+      <div class="btnRow">
+        <button class="btn btnGhost" data-skip="type5">Показать сразу</button>
+        <button class="btn btnGhost" data-next>Листай дальше →</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="title">Шифр для моей кошки 🔐</div>
+      <div class="subtitle">Расшифруй слово и введи ответ.</div>
+
+      <div class="puzzleBox">
+        <div class="puzzle" style="letter-spacing:.12em">12-15-26-15-3-30</div>
+        <div class="subtitle">Подсказка: это слово про нас. Ответ — одно слово.</div>
+        <div class="inputRow">
+          <input id="ans3" placeholder="введи слово...">
+          <button class="btn" id="check3">Проверить</button>
+        </div>
+        <div id="res3"></div>
+        <div class="mini">Подсказка 2: это “ЛЮБОВЬ”.</div>
+      </div>
+
+      <div class="btnRow">
+        <button class="btn btnGhost" data-next>Листай дальше →</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="title">Найди пасхалку 🕵️</div>
+      <div class="subtitle">
+        Жми “искать”, пока не найдёшь 😼
+      </div>
+
+      <div class="puzzleBox">
+        <div class="btnRow">
+          <button class="btn" id="huntBtn">Искать</button>
+          <button class="btn btnGhost" data-next>Листай дальше →</button>
+        </div>
+        <div class="bigText" id="huntText" style="margin-top:10px"></div>
+        <button id="hiddenBtn" class="btn btnGhost" style="margin-top:14px; display:none;">Открыть тайное 🤍</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="title">Письмо в конверте 💌</div>
+      <div class="subtitle">Нажми кнопку.</div>
+
+      <div class="puzzleBox">
+        <div class="btnRow">
+          <button class="btn" id="openEnvelope">Открыть конверт</button>
+          <button class="btn btnGhost" data-next>Листай дальше →</button>
+        </div>
+        <div class="bigText" id="envelopeText" style="margin-top:14px; display:none;"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="title">Финальный салют для кошки ✨</div>
+      <div class="subtitle">Нажми “ВАУ”.</div>
+
+      <div class="puzzleBox">
+        <div class="btnRow">
+          <button class="btn" id="boomBtn">Сделать ВАУ ✨</button>
+          <button class="btn btnGhost" data-next>К последнему экрану →</button>
+        </div>
+        <div class="bigText" id="boomText" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="title">С 8 марта, моя любимая кошка 🤍</div>
+      <div class="subtitle">Ты — моя нежность. Мой мир. Мой человек. И я рядом.</div>
+
+      <div class="bigText" style="margin-top:18px">
+        Если ты дошла до конца — значит ты реально моя.\n
+        Открой секрет 🎁 снизу слева.\n
+        И запомни: я люблю тебя сильно. Красиво. Навсегда.
+      </div>
+
+      <div class="btnRow">
+        <button class="btn" id="restart">Пересмотреть сначала</button>
+        <button class="btn btnGhost" id="openSecret">Открыть секрет 🎁</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ========= ASSETS (RAW from your GitHub repo) ========= */
+const ASSETS = {
+  loveis: "https://raw.githubusercontent.com/cernysevegor1-pixel/8marta/main/2acb90f8-e1cf-4738-b2ed-849b656d955d.jfif",
+  music:  "https://raw.githubusercontent.com/cernysevegor1-pixel/8marta/main/Vangelis_-_Ask_The_Mountains_59767472.mp3",
+  gif1:   "https://raw.githubusercontent.com/cernysevegor1-pixel/8marta/main/cat-cute.gif",
+  gif2:   "https://raw.githubusercontent.com/cernysevegor1-pixel/8marta/main/love-you.gif",
+  photo1: "https://raw.githubusercontent.com/cernysevegor1-pixel/8marta/main/photo_5197310109686632265_y.jpg",
+  photo2: "https://raw.githubusercontent.com/cernysevegor1-pixel/8marta/main/photo_5197310109686632271_y.jpg",
+  video:  "https://raw.githubusercontent.com/cernysevegor1-pixel/8marta/main/task_01kjg9zd0xft0t1yrfhwj3p0v1_task_01kjg9zd0xft0t1yrfhwj3p0v1_genid_260d9e52-552d-49b1-a0c9-f0163a412b90_26_02_27_19_43_921337_videos_00000_489339133_source.mp4"
+};
+
+/* ========= TEXTS ========= */
+const texts = {
+  type1: `Моя кошка… я не знаю, как правильно писать такие слова, чтобы они звучали так же сильно, как я это чувствую.
+Но я точно знаю одно: с тобой моя жизнь стала другой.
+Ты как будто пришла и тихо переставила внутри меня всё по местам.
+
+Когда мне тяжело — я думаю о тебе, и становится легче.
+Когда мне хорошо — я всё равно думаю о тебе, потому что хочется делиться этим “хорошо” именно с тобой.
+Я люблю твой голос, твой взгляд, твою нежность.
+И мне важно, чтобы ты чувствовала: ты любима. Каждый день. Без условий.`,
+
+  type2: `Я люблю тебя не “иногда”. Я люблю тебя постоянно.
+В мелочах: когда ты рядом и когда ты далеко.
+Когда ты смеёшься — я кайфую.
+Когда ты грустишь — мне хочется обнять тебя так крепко, чтобы ты снова поверила в себя.
+
+Ты — моя кошка, мой человек, мой уют.
+Я хочу, чтобы в твоей жизни было больше света, больше спокойствия, больше уверенности.
+Я хочу быть тем, кто рядом. Тем, кто бережёт. Тем, кто выбирает тебя снова и снова.`,
+
+  type3: `Если честно — мне иногда страшно, что я люблю тебя слишком сильно.
+Потому что ты стала тем, без чего сложно представлять завтрашний день.
+Но одновременно это самое красивое, что со мной происходило.
+
+Ты мой дом, моя нежность, мой смысл.
+Я хочу, чтобы ты знала:
+ты невероятная.
+ты красивая.
+ты настоящая.
+и я горжусь, что у меня есть такая кошка.
+
+С 8 марта, моя любимая девочка.
+Пусть у тебя всегда будет ощущение, что тебя любят — потому что я люблю.`,
+
+  type4: `Кошечка моя… ты не представляешь, как я скучаю, когда тебя нет рядом.
+Иногда я ловлю себя на том, что просто думаю:
+“лишь бы у неё всё было хорошо… лишь бы она улыбнулась… лишь бы она чувствовала, что она не одна”.
+
+Ты — не случайность.
+Ты — то, что делает мою жизнь настоящей.
+И если бы мне дали выбор прожить всё заново, я бы всё равно выбрал путь, который ведёт к тебе.`,
+
+  type5: `Я люблю тебя так, как любят что-то единственное.
+Я люблю тебя так, что даже тишина рядом с тобой — не пустая, а тёплая.
+Я люблю тебя так, что любые проблемы становятся меньше, потому что я знаю:
+у меня есть моя кошка, и значит — у меня есть смысл.
+
+С 8 марта, моя девочка.
+Я рядом.
+Я твой.
+И я люблю тебя.`,
+
+  secret: `Моя кошка, ты мой самый родной человек.
+Если ты это открыла — значит ты дошла до моего тайного места.
+И я просто хочу сказать: я люблю тебя так, как будто у меня другого выбора и нет.
+Ты — мой дом.`
+};
+
+/* ========= SAFE HELPERS ========= */
+const $ = (id) => document.getElementById(id);
+const safe = (fn) => { try{ fn(); }catch(e){ console.error(e); } };
+
+let heartPulse = 0;
+function pulseHeart(){ heartPulse = 1; }
+
+/* ========= MAIN INIT ========= */
+window.addEventListener('DOMContentLoaded', () => {
+  // Media set
+  if ($('img1')) $('img1').src = ASSETS.photo1;
+  if ($('img2')) $('img2').src = ASSETS.photo2;
+  if ($('img3')) $('img3').src = ASSETS.loveis;
+  if ($('gif1')) $('gif1').src = ASSETS.gif1;
+  if ($('gif2')) $('gif2').src = ASSETS.gif2;
+  if ($('realVideo')) $('realVideo').src = ASSETS.video;
+
+  // Audio
+  const music = $('music');
+  if (music){
+    music.innerHTML = '';
+    const s = document.createElement('source');
+    s.src = ASSETS.music;
+    s.type = 'audio/mpeg';
+    music.appendChild(s);
+  }
+
+  // Secret text
+  if ($('secretText')) $('secretText').textContent = texts.secret;
+
+  // NAV dots
+  const wrap = $('wrap');
+  const sections = Array.from(document.querySelectorAll('.wrap section'));
+  const dots = $('dots');
+  if (dots && wrap){
+    dots.innerHTML = '';
+    sections.forEach((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i===0 ? ' active' : '');
+      d.addEventListener('click', () => sections[i].scrollIntoView({behavior:'smooth', block:'start'}));
+      dots.appendChild(d);
+    });
+
+    const updateDots = () => {
+      const idx = Math.round(wrap.scrollTop / window.innerHeight);
+      Array.from(dots.children).forEach((d, i)=> d.classList.toggle('active', i===idx));
+    };
+    wrap.addEventListener('scroll', () => requestAnimationFrame(updateDots));
+    window.addEventListener('resize', updateDots);
+  }
+
+  // Next buttons
+  document.querySelectorAll('[data-next]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if (!wrap) return;
+      const sections = Array.from(document.querySelectorAll('.wrap section'));
+      const current = Math.round(wrap.scrollTop / window.innerHeight);
+      const next = Math.min(sections.length-1, current+1);
+      sections[next].scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+
+  // Restart
+  if ($('restart')) $('restart').addEventListener('click', ()=>{
+    const sections = Array.from(document.querySelectorAll('.wrap section'));
+    sections[0]?.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+
+  // Music button
+  if ($('playMusic')) $('playMusic').addEventListener('click', async ()=>{
+    if (!music) return;
+    try { await music.play(); } catch(e){}
+  });
+
+  // Petals
+  const petals = $('petals');
+  if (petals){
+    petals.innerHTML = '';
+    for(let i=0;i<26;i++){
+      const p = document.createElement('div');
+      p.className = 'petal';
+      p.style.left = (Math.random()*100)+'vw';
+      p.style.animationDuration = (8 + Math.random()*10)+'s';
+      p.style.animationDelay = (-Math.random()*6)+'s';
+      p.style.transform = `rotate(${Math.random()*60}deg) scale(${0.65 + Math.random()*1.25})`;
+      p.style.opacity = (0.45 + Math.random()*0.5).toFixed(2);
+      petals.appendChild(p);
+    }
+  }
+
+  // Typewriter
+  function typeText(el, full, speed=14){
+    let i=0, stopped=false;
+    el.textContent = '';
+    let last=0;
+    function raf(t){
+      if(stopped) return;
+      if(!last) last=t;
+      const dt=t-last;
+      if(dt > speed){
+        last=t;
+        i = Math.min(full.length, i + Math.max(1, Math.floor(dt/speed)));
+        el.textContent = full.slice(0, i);
+      }
+      if(i < full.length) requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+    return { finish(){ stopped=true; el.textContent=full; } };
+  }
+
+  const activeTypers = new Map();
+  const io = new IntersectionObserver((entries)=>{
+    for(const e of entries){
+      if(e.isIntersecting){
+        const el = e.target;
+        const id = el.id;
+        if(!activeTypers.has(id)){
+          activeTypers.set(id, typeText(el, texts[id] || '', 14));
+        }
+      }
+    }
+  }, { root: wrap || null, threshold: 0.35 });
+
+  document.querySelectorAll('[data-type]').forEach(el => io.observe(el));
+  document.querySelectorAll('[data-skip]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.getAttribute('data-skip');
+      const t = activeTypers.get(id);
+      if(t) t.finish();
+      else{
+        const el = $(id);
+        if(!el) return;
+        activeTypers.set(id, typeText(el, texts[id]||'', 1));
+        activeTypers.get(id).finish();
+      }
+    });
+  });
+
+  // Modal (секрет) — 100% working
+  const modal = $('modal');
+  const openModal = () => modal && modal.classList.add('open');
+  const closeModal = () => modal && modal.classList.remove('open');
+
+  if ($('secretBtn')) $('secretBtn').addEventListener('click', openModal);
+  if ($('openSecret')) $('openSecret').addEventListener('click', openModal);
+  if ($('closeModal')) $('closeModal').addEventListener('click', closeModal);
+  if (modal) modal.addEventListener('click', (e)=>{ if(e.target===modal) closeModal(); });
+
+  // Copy
+  if ($('copyBtn')) $('copyBtn').addEventListener('click', async ()=>{
+    try{
+      await navigator.clipboard.writeText(($('secretText')?.textContent || '').trim());
+      alert('Скопировано 🤍');
+    }catch(e){
+      alert('На iPhone иногда не даёт. Можно выделить вручную.');
+    }
+  });
+
+  // Sparkles
+  function sparkleBurst(n=22){
+    for(let i=0;i<n;i++){
+      const s=document.createElement('div');
+      s.style.position='fixed';
+      s.style.left=(10+Math.random()*80)+'vw';
+      s.style.top=(10+Math.random()*80)+'vh';
+      s.style.width='7px';
+      s.style.height='7px';
+      s.style.borderRadius='999px';
+      s.style.background='rgba(255,255,255,.95)';
+      s.style.boxShadow='0 0 22px rgba(255,87,200,.7), 0 0 22px rgba(74,163,255,.6)';
+      s.style.zIndex='90';
+      s.style.opacity='0';
+      s.style.transition='transform .85s ease, opacity .85s ease';
+      document.body.appendChild(s);
+      requestAnimationFrame(()=>{
+        s.style.opacity='1';
+        s.style.transform=`translate(${(-90+Math.random()*180)}px, ${(-90+Math.random()*180)}px) scale(${0.8+Math.random()*2.2})`;
+      });
+      setTimeout(()=>{ s.style.opacity='0'; }, 520);
+      setTimeout(()=>{ s.remove(); }, 1100);
+    }
+  }
+  if ($('sparkBtn')) $('sparkBtn').addEventListener('click', ()=>{ sparkleBurst(26); pulseHeart(); });
+
+  // Final heart
+  if ($('finalHeart')) $('finalHeart').addEventListener('click', ()=>{
+    if ($('finalText')){
+      $('finalText').textContent =
+`Моя кошка… спасибо, что ты есть.
+Я люблю тебя. Очень.
+И я хочу, чтобы ты всегда чувствовала это — не только сегодня.`;
+    }
+    pulseHeart();
+  });
+
+  // Puzzles
+  function norm(s){ return (s||'').toLowerCase().trim().replace(/\s+/g,' '); }
+
+  const doCheck = (n) => {
+    if(n===1){
+      const v = norm($('ans1')?.value);
+      const ok = ['королева','моя королева','принцесса','моя принцесса','кошка','моя кошка'];
+      const el = $('res1');
+      if(!el) return;
+      if(ok.includes(v)){
+        el.innerHTML = '<div class="ok">Правильно 😼 ты моя королева-кошка.</div>';
+        pulseHeart();
+      } else el.innerHTML = '<div class="no">Подсказка: ты моя “королева” и “кошка” 🤍</div>';
+    }
+    if(n===2){
+      const v = norm($('ans2')?.value);
+      const ok = ['мой мир','ты мой мир','мир','моя жизнь','жизнь','весь мир'];
+      const el = $('res2');
+      if(!el) return;
+      if(ok.includes(v)){
+        el.innerHTML = '<div class="ok">Да 🤍 ты мой мир.</div>';
+        pulseHeart();
+      } else el.innerHTML = '<div class="no">Подумай: “ты мой …” (2 слова) 💞</div>';
+    }
+    if(n===3){
+      const v = norm($('ans3')?.value);
+      const ok = ['любовь','love'];
+      const el = $('res3');
+      if(!el) return;
+      if(ok.includes(v)){
+        el.innerHTML = '<div class="ok">Да 🤍 это про нас. ЛЮБОВЬ.</div>';
+        pulseHeart();
+      } else el.innerHTML = '<div class="no">Подсказка: слово из 6 букв…</div>';
+    }
+  };
+
+  if ($('check1')) $('check1').addEventListener('click', ()=>doCheck(1));
+  if ($('check2')) $('check2').addEventListener('click', ()=>doCheck(2));
+  if ($('check3')) $('check3').addEventListener('click', ()=>doCheck(3));
+
+  // Picks
+  if ($('pick1')) $('pick1').addEventListener('click', ()=>{ if($('pickRes')) $('pickRes').textContent='Обнять тебя так крепко, чтобы ты почувствовала: ты в безопасности.'; pulseHeart();});
+  if ($('pick2')) $('pick2').addEventListener('click', ()=>{ if($('pickRes')) $('pickRes').textContent='Поцеловать тебя медленно и сказать: “кошечка моя”.'; pulseHeart();});
+  if ($('pick3')) $('pick3').addEventListener('click', ()=>{ if($('pickRes')) $('pickRes').textContent='Погладить по голове и шепнуть: “я рядом”.'; pulseHeart();});
+
+  // Reasons
+  const reasons = [
+    'потому что ты нежная и настоящая',
+    'потому что рядом с тобой у меня внутри тишина и спокойствие',
+    'потому что ты умеешь быть милой и сильной одновременно',
+    'потому что ты моя кошка, и я это чувствую каждой клеткой',
+    'потому что ты делаешь мир теплее одним взглядом',
+    'потому что мне нравится твой характер, твои эмоции, твоя искренность',
+    'потому что даже когда ты молчишь — ты всё равно “моя”'
+  ];
+  const rare = [
+    'потому что ты — моя судьба, без пафоса: просто факт',
+    'потому что я хочу прожить с тобой все сезоны, все весны и все ночи',
+    'потому что я люблю тебя так, как будто моё сердце выбрало тебя раньше меня'
+  ];
+  const newReason = (isRare=false) => {
+    const pool = isRare ? rare : reasons;
+    const r = pool[Math.floor(Math.random()*pool.length)];
+    if($('reasonText')) $('reasonText').textContent = 'Я люблю тебя ' + r + '.';
+    pulseHeart();
+  };
+  newReason(false);
+  if ($('reasonBtn')) $('reasonBtn').addEventListener('click', ()=>newReason(false));
+  if ($('rareBtn')) $('rareBtn').addEventListener('click', ()=>newReason(true));
+
+  // HUNT — 100% working
+  const huntLines = [
+    'Сканирую… кошечка моя рядом 😼',
+    'Ищу… сердце бьётся сильнее 💗',
+    'Почти… ещё чуть-чуть ✨',
+    'Нашёл! Открывай 🤍'
+  ];
+  let huntStep = 0;
+  if ($('huntBtn')) $('huntBtn').addEventListener('click', ()=>{
+    if(!$('huntText')) return;
+    $('huntText').textContent = huntLines[huntStep] || 'Нашёл 🤍';
+    if(huntStep >= huntLines.length-1){
+      if($('hiddenBtn')) $('hiddenBtn').style.display = 'inline-flex';
+      pulseHeart();
+    } else huntStep++;
+  });
+
+  if ($('hiddenBtn')) $('hiddenBtn').addEventListener('click', ()=>{
+    openModal();
+    if ($('secretText')){
+      $('secretText').textContent =
+`Кошечка моя… это твой второй секрет.
+Я люблю тебя так сильно, что мне хочется беречь тебя даже в мелочах.
+Ты — мой мир. И я твой.`;
+    }
+    pulseHeart();
+  });
+
+  // ENVELOPE — 100% working
+  if ($('openEnvelope')) $('openEnvelope').addEventListener('click', ()=>{
+    if(!$('envelopeText')) return;
+    $('envelopeText').style.display = 'block';
+    $('envelopeText').textContent =
+`Моя кошка…
+Пусть этот день будет мягким, тёплым и твоим.
+Пусть тебя радуют мелочи, пусть тебя любят люди, а я — буду любить сильнее всех.
+И если вдруг где-то внутри станет грустно —
+вспомни, что у тебя есть человек, который всегда выбирает тебя.
+С 8 марта, любимая 🤍`;
+    pulseHeart();
+  });
+
+  // WOW — 100% working
+  if ($('boomBtn')) $('boomBtn').addEventListener('click', ()=>{
+    if($('boomText')) $('boomText').textContent = 'ВАУ режим включён ✨ для моей кошки 🤍';
+    sparkleBurst(42);
+    pulseHeart();
+  });
+
+  // ===== STARS BACKGROUND =====
+  const starCanvas = $('stars');
+  const sctx = starCanvas.getContext('2d');
+
+  function resizeStars(){
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    starCanvas.width = Math.floor(window.innerWidth * dpr);
+    starCanvas.height = Math.floor(window.innerHeight * dpr);
+    starCanvas.style.width = window.innerWidth+'px';
+    starCanvas.style.height = window.innerHeight+'px';
+    sctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  resizeStars();
+  window.addEventListener('resize', resizeStars);
+
+  const stars = Array.from({length: 180}, ()=>({
+    x: Math.random()*window.innerWidth,
+    y: Math.random()*window.innerHeight,
+    r: Math.random()*1.8 + 0.2,
+    v: Math.random()*0.35 + 0.05
+  }));
+
+  function drawStars(){
+    sctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+    sctx.fillStyle='rgba(255,255,255,.9)';
+    for(const st of stars){
+      sctx.beginPath();
+      sctx.arc(st.x, st.y, st.r, 0, Math.PI*2);
+      sctx.fill();
+      st.y += st.v;
+      if(st.y > window.innerHeight+5){
+        st.y = -5;
+        st.x = Math.random()*window.innerWidth;
+      }
+    }
+    requestAnimationFrame(drawStars);
+  }
+  drawStars();
+
+  // ===== HEART TEXT =====
+  const hCanvas = $('heartCanvas');
+  const hctx = hCanvas.getContext('2d');
+
+  function resizeHeart(){
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    hCanvas.width = Math.floor(window.innerWidth * dpr);
+    hCanvas.height = Math.floor(window.innerHeight * dpr);
+    hCanvas.style.width = window.innerWidth+'px';
+    hCanvas.style.height = window.innerHeight+'px';
+    hctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  resizeHeart();
+  window.addEventListener('resize', resizeHeart);
+
+  function heartPoint(t){
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+    return {x, y};
+  }
+
+  const phrases = Array.from({length: 140}, ()=>({
+    t: Math.random()*Math.PI*2,
+    speed: 0.004 + Math.random()*0.010,
+    wobble: Math.random()*1.8,
+    phase: Math.random()*Math.PI*2
+  }));
+
+  function drawHeartText(){
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    hctx.clearRect(0,0,w,h);
+
+    heartPulse = Math.max(0, heartPulse - 0.02);
+    const base = Math.min(w,h) * 0.028;
+    const pulse = 1 + Math.sin(Date.now()*0.003)*0.03 + heartPulse*0.08;
+
+    const cx = w/2;
+    const cy = h/2 + Math.min(60, h*0.06);
+
+    hctx.globalCompositeOperation = 'lighter';
+    for(const p of phrases){
+      p.t += p.speed;
+      if(p.t > Math.PI*2) p.t -= Math.PI*2;
+
+      const pt = heartPoint(p.t);
+      const x = cx + pt.x * base * pulse + Math.sin(Date.now()*0.002 + p.phase)*p.wobble;
+      const y = cy - pt.y * base * pulse + Math.cos(Date.now()*0.002 + p.phase)*p.wobble;
+
+      const a = 0.20 + 0.55*Math.abs(Math.sin(p.t));
+      const fontSize = 10 + 6*Math.abs(Math.cos(p.t));
+      hctx.font = `900 ${fontSize}px Montserrat`;
+      hctx.textAlign = 'center';
+      hctx.textBaseline = 'middle';
+
+      const isLeft = x < cx;
+      hctx.fillStyle = isLeft ? `rgba(74,163,255,${a})` : `rgba(255,87,200,${a})`;
+      hctx.fillText('i love you Alena', x, y);
+    }
+    hctx.globalCompositeOperation = 'source-over';
+    requestAnimationFrame(drawHeartText);
+  }
+  drawHeartText();
+});
+</script>
+
+</body>
+</html>
